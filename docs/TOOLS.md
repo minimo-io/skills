@@ -18,6 +18,16 @@ queue through `psql`.
 - Commands and write effects are documented in
   [`skills/task-queue/SKILL.md`](../skills/task-queue/SKILL.md).
 
+## YouTube search scripts
+
+Bundled with the `youtube-search` skill under `skills/youtube-search/scripts/`. Resolve the installed skill directory first, then run by absolute path; do not assume a `scripts/` folder in the target repository. Requires Node.js 18+; no API key.
+
+- `yt-search.mjs "query"` — native YouTube results page. Output TSV: `id<TAB>length<TAB>channel<TAB>title`. Titles may be auto-translated; do not trust them for language. Exit 1 means the source failed (network/HTTP/parse), not "no results".
+- `yt-invidious.mjs "query"` — searches several public Invidious instances, dedups by video ID. Output: `id ||| title [via <instance>]`, with original-language titles preserved; per-instance status goes to stderr. Some instances disable search (401/403) and are skipped.
+- `node "$YT_SCRIPTS/yt-verify.mjs" VIDEO_ID_1 VIDEO_ID_2` or `cat ids.txt | node "$YT_SCRIPTS/yt-verify.mjs"` — verifies IDs via the YouTube oEmbed endpoint. Output: `<id><TAB><author_name><TAB><title>` for live videos, otherwise `DEAD`, `BLOCK`, `INVALID`, `ERR`, or an HTTP status.
+
+Workflow, exact-match rule, and output rules are documented in [`skills/youtube-search/SKILL.md`](../skills/youtube-search/SKILL.md).
+
 ## run-security-audit.sh
 
 `skills/security-audit-runner/scripts/run-security-audit.sh` — runs an automated security (plus reliability, performance, code quality) audit of a target codebase.

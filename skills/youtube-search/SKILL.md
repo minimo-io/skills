@@ -1,95 +1,118 @@
 ---
 name: youtube-search
-description: Step-by-step method for finding and verifying exact-whisky, in-language YouTube review/tasting videos for the Old Rare catalog. Uses every search source that returns results (native YouTube scraper + multiple Invidious instances) because no single endpoint finds everything, then verifies each candidate via oEmbed. Companion to add-product Step 5. Use whenever you need to discover or vet influencer videos for a product and language.
+description: Find and verify YouTube videos for a subject in specified target languages. Use every search source that returns results (native YouTube scraper plus multiple Invidious instances) because no single endpoint finds everything, then verify each candidate via oEmbed. Use whenever you need to discover or vet YouTube videos for a product, topic, or exact-named subject.
 ---
 
-# Finding YouTube videos for a product
+# Finding YouTube videos for a subject
 
-Goal: for one product (`[whisky_name]`) find **real, playable review/tasting videos** of that **exact expression**, spoken in each target language (`es | en | pt | ja | fr`), and output them as `influencer_videos` entries.
+This skill is domain-neutral. The user or target repository supplies:
 
-**Why this skill exists.** No single search source finds everything. The native YouTube results scraper returns the most hits with channel + duration, but it buries some exact-expression videos (it found nothing good for Royal Salute's Treasured Blend). Invidious instances preserve original-language titles and surfaced the exact videos native search missed. So you **run every endpoint that returns results, merge, dedup, and verify** — never settle on one source.
+- the **exact subject** (product/expression name, person, paper, tool, …),
+- the **exact-match criteria** (what counts as the same subject, and what to reject),
+- the **target languages** and any duration/channel preferences,
+- the **output shape** required by the target repository.
 
-**Inherited hard rule (from `add-product` Step 5):** a video may be used ONLY if it reviews/tastes the **EXACT whisky/expression** on the product. Never another version, age, brand, or same-style/region substitute. If a language has no exact-expression video, that language gets nothing (English tops up at runtime). The spoken language must match the slot.
+If any of these is missing, ask for it before you search. Do not invent a catalog, schema, or substitute subject.
 
----
+**Bundled scripts.** This skill ships its helpers in `scripts/` next to this file. Resolve the installed skill directory first, then run the scripts by absolute path. Do not assume `scripts/` exists in the target repository:
+
+```bash
+YT_SCRIPTS=/absolute/path/to/youtube-search/scripts
+node "$YT_SCRIPTS/yt-search.mjs" "query"
+node "$YT_SCRIPTS/yt-invidious.mjs" "query"
+node "$YT_SCRIPTS/yt-verify.mjs" VIDEO_ID_1 VIDEO_ID_2
+```
+
+Requirements: Node.js 18 or newer (global `fetch` and `AbortSignal.timeout`). No API key.
+
+## Hard rule: exact match only
+
+A video may be used only if it matches the **exact subject** the user named. Never substitute another version, edition, age, brand, region, or same-style/same-topic item. If no video matches in a target language, emit nothing for that language. Never pad a language with a near match, and never place a video in a language slot unless its spoken language matches that slot.
 
 ## Workflow
 
 ### 1. Search — use ALL sources that return results
 
-Run the same query through every search endpoint, then merge + dedup by video ID.
+Run the same query through every search endpoint, then merge and dedup by video ID.
 
-**A. Native YouTube** (`scripts/yt-search.mjs`, repo-maintained):
-
-```bash
-node scripts/yt-search.mjs "Royal Salute Treasured Blend review"
-```
-
-Output is TSV: `id<TAB>length<TAB>channel<TAB>title`. **Channel + length are your shortlist signals** (prefer 3–20 min reviews on whisky-review channels). **Titles are auto-translated into English by YouTube — do NOT trust them for language determination.** (The script hardcodes `accept-language: en`; the *query* language and the *channel* are what tell you the true spoken language.)
-
-**B. Invidious instances** (`scripts/yt-invidious.mjs`, repo-maintained):
+**A. Native YouTube** (`yt-search.mjs`):
 
 ```bash
-node scripts/yt-invidious.mjs "Royal Salute Treasured Blend review"
-node scripts/yt-invidious.mjs "ロイヤルサルート トレジャード ブレンド"
-node scripts/yt-invidious.mjs "タリスカー 25年 テイスティング"
+node "$YT_SCRIPTS/yt-search.mjs" "Royal Salute Treasured Blend review"
 ```
 
-Output is `id ||| title [via <instance>]` per result. Titles here are **preserved in the original language** — this is how you spot genuine foreign-language reviews that native search hides. The script tries several public instances automatically and skips any that returned 401/403/"Endpoint disabled". If an instance reports no results or fails, that's fine — the others may still hit.
+Output is TSV: `id<TAB>length<TAB>channel<TAB>title`. Channel and length are shortlist signals. **Titles are auto-translated into English by YouTube — do not trust them for language determination.** The script sets `accept-language: en`; the query language and the channel indicate the true spoken language. A non-zero exit means this source failed — treat it as unavailable, not as "no results".
+
+**B. Invidious instances** (`yt-invidious.mjs`):
+
+```bash
+node "$YT_SCRIPTS/yt-invidious.mjs" "Royal Salute Treasured Blend review"
+node "$YT_SCRIPTS/yt-invidious.mjs" "ロイヤルサルート トレジャード ブレンド"
+node "$YT_SCRIPTS/yt-invidious.mjs" "タリスカー 25年 テイスティング"
+```
+
+Output is `id ||| title [via <instance>]` per result, with status per instance on stderr. Titles here are preserved in the original language — this is how you spot genuine foreign-language videos that native search hides. The script tries several public instances and skips any that returned 401/403/"Endpoint disabled". If an instance is empty or fails, that is fine — the others may still hit. Instance availability changes over time; add or replace instances in the script only when a run shows they are needed.
 
 **C. If both are thin**, try directly:
-- More Invidious instances not already in `scripts/yt-invidious.mjs` (public instance lists exist), same `/search?q=` format.
+
+- More Invidious instances not already in `yt-invidious.mjs` (public instance lists exist), same `/search?q=` format.
 - Plain `websearch` for the phrase in-language (e.g. `"Talisker 25" review youtube`) to discover a channel, then search that channel.
 
 ### 2. Query crafting (per language)
 
-- **Exact expression name**, not just the distillery or a loose descriptor. This was the Royal Salute lesson: querying "Royal Salute 25" found nothing; "Royal Salute **Treasured Blend**" found the exact videos. Match the product's official expression name.
-- **Native script for non-Latin scripts** (Japanese): use `ロイヤルサルート トレジャード ブレンド`, `タリスカー 25年`. Latin languages: use the expression name plus a review cue.
-- Add a language-appropriate review/tasting cue:
+- Use the **exact subject name**, not a loose descriptor. Lesson: querying "Royal Salute 25" found nothing; "Royal Salute **Treasured Blend**" found the exact videos. Match the official name the user gave.
+- Use the **native script for non-Latin scripts** (for example Japanese). For Latin languages, use the exact name plus a language-appropriate cue for the content type you need. Example cues for reviews/tastings:
   - `es`: cata, review, opinión, degustación
   - `en`: review, tasting
   - `pt`: review, degustação, opinião
   - `ja`: テイスティング, レビュー, 飲んでみた
   - `fr`: test, avis, dégustation, revue
-- Run the query in the **target language**; the channel + preserved title tell you if the narration is actually in that language.
+- Run the query in the **target language**; the channel and the preserved title tell you whether the narration is actually in that language.
 
 ### 3. Shortlist
 
-From the merged results, pick 6–10 candidates per language. Favor:
-- Whisky review/tasting channels (not "unboxing", "unboxing shorts", or brand ads)
-- 3–20 minute durations (from `yt-search.mjs`)
-- Titles that name the **exact expression**
-- Channels whose name/narration matches the target language
+From the merged results, pick candidates per language (6–10 is a good shortlist size when the user does not specify otherwise). Favor:
+
+- titles that name the **exact subject**,
+- channels whose name and narration match the target language,
+- the duration and content type the user asked for (for reviews, typically 3–20 minutes and review channels — not unboxing shorts or brand ads).
 
 ### 4. Verify every candidate (mandatory — no API key)
 
-oEmbed returns the **authoritative** title + channel, which is the ground truth for both the spoken language and whether it's the exact whisky:
+oEmbed returns the authoritative title and channel, which is the ground truth for spoken language and exact match:
 
 ```bash
-node scripts/yt-verify.mjs <id1> <id2> ...      # or: cat ids.txt | node scripts/yt-verify.mjs
+node "$YT_SCRIPTS/yt-verify.mjs" VIDEO_ID_1 VIDEO_ID_2    # or: cat ids.txt | node "$YT_SCRIPTS/yt-verify.mjs"
 curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json"
 ```
 
-- `200` → live and playable; `author_name` (channel) + `title` = authoritative.
-- `404`/`DEAD` or `401`/`BLOCK` → dead or embed-blocked → discard.
-- Apply the hard rule: reject if the oEmbed title shows a **different expression/version/age/brand**, or if the spoken language (channel/title) doesn't match the target slot. Don't list an English video in a non-English slot.
+- `200` → live and playable; `author_name` (channel) and `title` are authoritative.
+- `404`/`DEAD` or `401`/`BLOCK` → dead or embed-blocked → discard. `ERR` → retry once, then discard.
+- Apply the hard rule: reject if the oEmbed title shows a different subject/version/edition, or if the spoken language does not match the target slot. Do not list an English video in a non-English slot.
 
 ### 5. Output
 
-Emit for each chosen video the seed shape from `add-product` Step 5:
+Emit results in the shape the target repository or user requires. If no shape is specified, emit one line per chosen video:
 
-```json
-{ "language": "en", "platform": "youtube", "url": "https://www.youtube.com/watch?v=ID", "label": "<short title/channel>", "created_at": "2000-01-01T00:00:00.000Z" }
+```
+<language>	<url>	<short label: title / channel>
 ```
 
-Rules: `language` ∈ `es|en|pt|ja|fr`; one URL per product per language ever; prefer 3–20 min; `label` short and localized where possible; fixed `created_at` timestamp. Hand these to `add-product` Step 5 for seeding.
+Rules:
+
+- one entry per subject per language, unless the user asks for more;
+- label short and, where possible, in the video's language;
+- no entry for a language with no verified exact match — say so explicitly in your report instead of filling the slot.
+
+**Example (whisky catalog).** For a whisky product you emit entries such as `{ "language": "en", "platform": "youtube", "url": "https://www.youtube.com/watch?v=ID", "label": "<short title/channel>" }` for the exact expression, per language. This is an example shape only — follow the target repo's own schema when it has one.
 
 ---
 
 ## Common pitfalls
 
-- **Trusting auto-translated titles.** YouTube rewrites titles to the `accept-language` hint. Always confirm via oEmbed, and use the **channel** + **preserved-title** sources to judge real language.
-- **Searching a loose name.** Always the exact expression ("Royal Salute Treasured Blend" not "Royal Salute"), native script for Japanese.
+- **Trusting auto-translated titles.** YouTube rewrites titles to the `accept-language` hint. Always confirm via oEmbed, and use the channel plus preserved-title sources to judge the real language.
+- **Searching a loose name.** Always search the exact subject; use the native script for non-Latin languages.
 - **An Invidious instance returning 401/403/"Endpoint disabled".** Expected for some instances — the script skips them automatically; native YouTube still works.
-- **Pad-filling a language.** If no exact-expression video exists in that language after honest multi-source search, ship nothing for it (English tops up at runtime). Never substitute a different expression.
-- **An English video in a Spanish/Japanese/… slot.** Forbidden — the runtime pairs each video with its slot's locale; a non-localized video belongs in `en` only.
+- **Treating a failed source as "no results".** A non-zero exit or missing `ytInitialData` from `yt-search.mjs` means that source failed. Report it and rely on the remaining sources.
+- **Pad-filling a language.** If no exact-match video exists in a language after an honest multi-source search, ship nothing for it. Never substitute a different subject.
+- **A video in the wrong language slot.** Forbidden — a non-localized video belongs only in its actual spoken-language slot.

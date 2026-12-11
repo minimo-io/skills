@@ -1,12 +1,10 @@
 # Lessons learned
 
-## Tasks skill lives in `.tasks/`
+## Legacy file-based `tasks` skill removed
 
-- The `tasks` skill stores task files in `.tasks/` (hidden folder), not `tasks/`.
-- The authoritative task list lives in `.tasks/TASKS.md`, not in `AGENTS.md`.
-- `AGENTS.md` carries only a single pointer line to `.tasks/TASKS.md`.
-- When creating, picking up, or finishing a task, reference `.tasks/` and keep the file's `Status:` line and the `.tasks/TASKS.md` list in sync.
-- When migrating a repo to use the skill, move any `## Tasks` list out of `AGENTS.md` into `.tasks/TASKS.md`, keep all status markers and ordering identical, and leave AGENTS.md with only the pointer line.
+- The legacy `tasks` skill and `.tasks/TASKS.md` were removed in `ae7ab2c`. Do not recreate them, and do not treat the old `.tasks/` guidance as current.
+- Use the shared PostgreSQL `skills/task-queue/` skill for repository tasks and bugs. Resolve its script from the installed skill path, not from the target repository.
+- A skill name in `README.md` and its install command must match the actual directory name under `skills/` (for example `borum-talks`, not `borum-writer`). Check both places after any rename.
 
 ## Installable skills live in a `skills/` container
 
@@ -31,6 +29,9 @@
 ## Skills can bundle executable scripts
 
 - The `security-audit-runner` skill carries a shell script under `skills/security-audit-runner/scripts/`. The `npx skills` layout tolerates extra files next to `SKILL.md`; the script must be `chmod +x` and referenced with paths relative to the skill root (`$SCRIPT_DIR`).
+- The `youtube-search` skill bundles its Node scripts under `skills/youtube-search/scripts/` (`yt-search.mjs`, `yt-invidious.mjs`, `yt-verify.mjs`). Reference them from the installed skill directory, never as `scripts/...` in the target repository. Keep the workflow domain-neutral: the user supplies the subject, exact-match criteria, target languages, and output shape; project-specific examples (such as whisky expressions) are examples only.
+- Do not use angle-bracket placeholders in shell commands: shells parse `<` as input redirection. Use plain tokens such as `VIDEO_ID_1` in command examples.
+- A working checkout copied into `/tmp/opencode/...` is temporary. Move it to a durable path (for example `~/cubiq/skills`) before you continue long-running work there, and verify `git status` in the new location.
 - When a script that once lived in a standalone repo is converted into a skill, the script's default "project root" must change. `$SCRIPT_DIR/..` no longer points at the target project once the script sits in `skills/<name>/scripts/`; default to `$PWD` instead and keep an explicit `TARGET` override.
 
 ## Bug skills imported from malthaus-app
