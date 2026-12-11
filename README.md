@@ -6,7 +6,6 @@ Skills, skills, skills for harnessing these things.
 
 | Skill | Description |
 | --- | --- |
-| [tasks](skills/tasks/SKILL.md) | How tasks work in this repo — the .tasks/ folder, the task list in .tasks/TASKS.md, and the status markers agents must keep updated. |
 | [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in a shared PostgreSQL queue with safe claims, progress history, and handoffs. |
 | [git-commit-workflow](skills/git-commit-workflow/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-writer](skills/borum-writer/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
@@ -21,7 +20,6 @@ Skills, skills, skills for harnessing these things.
 Install a single skill with the [Skills CLI](https://skills.sh):
 
 ```bash
-npx skills add https://github.com/minimo-io/skills --skill tasks
 npx skills add https://github.com/minimo-io/skills --skill task-queue
 npx skills add https://github.com/minimo-io/skills --skill git-commit-workflow
 npx skills add https://github.com/minimo-io/skills --skill borum-writer
