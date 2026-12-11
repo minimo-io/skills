@@ -16,6 +16,18 @@
 - This repo has no version file, tags, or bump convention. Do not add a version-bump mechanism; commit changes without a bump.
 - Pushing to GitHub failed over SSH (unrecognized identity). Fixed by switching the remote to HTTPS (`git@github.com:...` → `https://github.com/...`) so `gh`'s credentials are used.
 
+## Shared PostgreSQL task queue skill
+
+- Keep the PostgreSQL queue operator separate from the repository-local
+  `tasks` skill: publish it as `skills/task-queue/`.
+- Resolve the task script from the installed skill path, not from the target
+  repository's current working directory.
+- Task references need a minimum width, not a fixed maximum: PostgreSQL
+  `lpad(value, fixed_width, ...)` truncates values longer than that width.
+  Grow the width with the ID and accept legacy references in the CLI.
+- Keep schema installation separate from upgrades. Coordinate versioned
+  migrations with every dashboard that reads or writes the queue.
+
 ## Skills can bundle executable scripts
 
 - The `security-audit-runner` skill carries a shell script under `skills/security-audit-runner/scripts/`. The `npx skills` layout tolerates extra files next to `SKILL.md`; the script must be `chmod +x` and referenced with paths relative to the skill root (`$SCRIPT_DIR`).

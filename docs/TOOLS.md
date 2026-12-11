@@ -2,6 +2,22 @@
 
 Tools created in this repo, beyond the skills themselves.
 
+## tasks.sh
+
+`skills/task-queue/scripts/tasks.sh` reads and updates the shared PostgreSQL task
+queue through `psql`.
+
+- Resolve repositories by the exact `origin` repository name.
+- Claims use `FOR UPDATE SKIP LOCKED` to prevent duplicate assignment.
+- SQL values use `psql` variable quoting; the script only writes to
+  `tasks_queue`.
+- Database configuration comes from `DATABASE_URL`, the user's
+  `~/.config/task-queue/env`, or the current repository's `.env`.
+- The script accepts legacy task references and resolves them to the current
+  seven-digit-minimum format.
+- Commands and write effects are documented in
+  [`skills/task-queue/SKILL.md`](../skills/task-queue/SKILL.md).
+
 ## run-security-audit.sh
 
 `skills/security-audit-runner/scripts/run-security-audit.sh` — runs an automated security (plus reliability, performance, code quality) audit of a target codebase.
