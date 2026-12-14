@@ -3,7 +3,7 @@
 ## `git-commit-workflow` renamed to `git-push`; repo `AGENTS.md` removed (2026-12-14)
 
 - Use `skills/git-push/` (frontmatter `name: git-push`). The old name `git-commit-workflow` is gone from `README.md` and the skill folder; do not reintroduce it.
-- This repo no longer has a root `AGENTS.md`. Do not recreate it. Generic `AGENTS.md` references inside `bug-implementer` mean the target project's file, not this repo's.
+- This repo no longer has a root `AGENTS.md`. Do not recreate it.
 
 ## Legacy file-based `tasks` skill removed
 
@@ -39,8 +39,8 @@
 - A working checkout copied into `/tmp/opencode/...` is temporary. Move it to a durable path (for example `~/cubiq/skills`) before you continue long-running work there, and verify `git status` in the new location.
 - When a script that once lived in a standalone repo is converted into a skill, the script's default "project root" must change. `$SCRIPT_DIR/..` no longer points at the target project once the script sits in `skills/<name>/scripts/`; default to `$PWD` instead and keep an explicit `TARGET` override.
 
-## Bug skills imported from malthaus-app
+## Legacy bug proposal files
 
-- The legacy `bug-hunter`, `bug-solution-planner`, and `bug-implementer` skills originated in `malthaus-app`.
-- `task-queue` handles bug analysis as part of execution from Cubiq Dashboard. Record the intended fix in the ticket before editing and use the existing blocked workflow when a decision is needed.
-- `bug-implementer` still handles existing `.bugs/solutions/` proposals after explicit operator approval.
+- The former `bug-hunter`, `bug-solution-planner`, and `bug-implementer` skills originated in `malthaus-app` and are no longer active skills in this repository.
+- New bug reports, analysis, and implementation use `task-queue` and the consuming task system; record the intended fix before editing and use the queue's blocked workflow when a decision is needed.
+- Existing `.bugs/solutions/` files in repositories such as `malthaus-app` are retained as historical records. They are not an active proposal or implementation workflow; do not delete or migrate them unless explicitly requested.

@@ -6,12 +6,11 @@ Reusable agent workflows published from this repository.
 
 | Skill | Description |
 | --- | --- |
-| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue, including proposal-only bug fix planning. |
+| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue, including bug analysis before execution. |
 | [security-audit](skills/security-audit/SKILL.md) | Defensively review source code and record verified high/critical security bugs using `task-queue`. |
 | [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages. |
-| [bug-implementer](skills/bug-implementer/SKILL.md) | Implements one explicitly approved legacy `.bugs/solutions/` proposal. |
 
 ## Install skills globally
 
@@ -41,8 +40,8 @@ operations. They are not nested inside one another.
 
 ## Configure the shared task queue
 
-Requirements: Bash, Git, `psql`, and access to the dashboard's PostgreSQL
-database. The task-queue script reads `DATABASE_URL` from the process
+Requirements: Bash, Git, `psql`, and access to the PostgreSQL database that
+hosts the shared queue. The task-queue script reads `DATABASE_URL` from the process
 environment, then `~/.config/task-queue/env`, then the current repository's
 `.env`. For regular use, prefer the user-level file and restrict it to the
 current user:
@@ -53,12 +52,12 @@ cp ~/.agents/skills/task-queue/assets/env.example ~/.config/task-queue/env
 chmod 600 ~/.config/task-queue/env
 ```
 
-Set `DATABASE_URL` locally in that file to the intended queue database. Never
-paste it into chat or print it in logs. For a dashboard-managed queue, use the
-same development database URL configured for the dashboard; do not use a
-read-only production URL. The dashboard owns its queue migrations. Do not run
-the skill's initial `database/schema.sql` against an existing dashboard
-database or register repositories unless explicitly requested.
+Set `DATABASE_URL` locally in that file to the intended writable queue
+database. Never paste it into chat or print it in logs. If the queue is shared
+with a dashboard or another application, use the database configured by that
+consumer and follow its schema/migration ownership. Do not run the skill's
+initial `database/schema.sql` against an existing queue or register
+repositories unless explicitly requested.
 
 Set the script path once for the shell examples below:
 
@@ -74,7 +73,7 @@ These commands are **read-only**:
 bash "$TASK_QUEUE_SCRIPT" ping
 bash "$TASK_QUEUE_SCRIPT" project       # resolve this checkout from its origin repo name
 bash "$TASK_QUEUE_SCRIPT" projects      # list active registered repos
-bash "$TASK_QUEUE_SCRIPT" list cubiq-dashboard pending
+bash "$TASK_QUEUE_SCRIPT" list my-repo pending
 bash "$TASK_QUEUE_SCRIPT" show TASK-0000001
 ```
 
@@ -82,7 +81,7 @@ These commands **write to the shared database** and must only be used when the
 requested workflow authorizes that write:
 
 ```bash
-bash "$TASK_QUEUE_SCRIPT" next cubiq-dashboard
+bash "$TASK_QUEUE_SCRIPT" next my-repo
 bash "$TASK_QUEUE_SCRIPT" claim TASK-0000001
 bash "$TASK_QUEUE_SCRIPT" note TASK-0000001 progress "Implemented the change."
 bash "$TASK_QUEUE_SCRIPT" status TASK-0000001 done "Verification passed."
@@ -95,15 +94,20 @@ name; do not use a similarly named project as a substitute. See
 [`task-queue/SKILL.md`](skills/task-queue/SKILL.md) for the complete workflow
 and command set.
 
-### Execute a bug from Cubiq Dashboard
+### Execute a queued bug
 
-Open the bug in **Tareas** and click **Ejecutar**. The dashboard launches a
-session for that exact ticket. Before editing, the agent checks the report
-against the current code and records the root cause, intended fix, and
-verification plan in the ticket history. It then works within the ticket's
-scope. If a decision is needed, the question and options appear in the
-blocked ticket. For analysis without implementation, specify that scope in
-the ticket description before executing it.
+In a task-management application that launches agents from queued items,
+select the bug and start its execution. For example, Cubiq Dashboard offers
+**Tareas → Ejecutar**. The consumer should launch a session for that exact
+ticket. Before editing, the agent checks the report against the current code
+and records the root cause, intended fix, and verification plan in the ticket
+history. It then works within the ticket's scope. If a decision is needed,
+the question and options go in the blocked ticket. For analysis without
+implementation, specify that scope in the ticket description before launch.
+
+The old `.bugs/solutions/` proposal workflow is no longer an active skill.
+Existing proposal files are retained as historical records; new bug work
+belongs in the shared queue and is executed from its task.
 
 ## Register a bug idempotently
 

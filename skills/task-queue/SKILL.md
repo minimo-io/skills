@@ -1,6 +1,6 @@
 ---
 name: task-queue
-description: Work with a shared PostgreSQL queue of repository-scoped tasks and bugs. Use for tasks launched from Cubiq Dashboard and when asked to inspect, plan, claim, update, release, or finish a TASK-n or BUG-n.
+description: Work with a shared PostgreSQL queue of repository-scoped tasks and bugs. Use for tasks launched by a queue consumer or agent, and when asked to inspect, plan, claim, update, release, or finish a TASK-n or BUG-n.
 ---
 
 # Shared Task Queue
@@ -185,9 +185,10 @@ agents cannot claim the same pending item.
 
 ## Analyze a bug before editing
 
-When Cubiq Dashboard launches a bug through **Ejecutar**, work on the exact
-bug in the launch prompt. This is an execution request for the ticket's scope;
-analysis is the first part of the work, not a separate approval step.
+When a task-queue consumer launches a bug for execution, work on the exact bug
+in the launch prompt. For example, a project dashboard may launch a task when
+someone selects **Execute**. This is an execution request for the ticket's
+scope; analysis is the first part of the work, not a separate approval step.
 
 1. Read the ticket history and the relevant code at the current commit.
    Check whether the reported behavior is still present and identify the root
@@ -196,7 +197,7 @@ analysis is the first part of the work, not a separate approval step.
 2. Choose the smallest correct fix. Where there are meaningful alternatives,
    compare tradeoffs. Note regression risks and how to verify the result.
    Record the finding and intended fix as a `progress` note on the ticket so
-   it is visible in the dashboard.
+   it is visible to the queue consumer.
 3. Continue within the ticket's scope. If a product, security, or scope
    decision is needed, use the existing `blocked` workflow and record the
    question, context, and options in the ticket. If the bug is already fixed,
@@ -204,10 +205,11 @@ analysis is the first part of the work, not a separate approval step.
    it cannot be verified and you need more information, block it instead of
    guessing or marking it done.
 
-If the ticket explicitly requests analysis only, a dashboard execution still
-records the analysis and recommendation in the ticket and completes that
-deliverable without implementing a fix. If asked separately for a read-only
-proposal outside an execution, do not claim the bug or change its status.
+If the ticket explicitly requests analysis only, an execution launched by a
+queue consumer still records the analysis and recommendation in the ticket and
+completes that deliverable without implementing a fix. If asked separately for
+a read-only proposal outside an execution, do not claim the bug or change its
+status.
 
 ## Reference-width migration
 
@@ -223,4 +225,4 @@ psql "$DATABASE_URL" --single-transaction \
 This migration rebuilds the generated `ref` column and recreates
 `tasks_queue.v_task_board`; visible refs change, but numeric task IDs and task
 history remain the same. Do not apply it automatically during normal queue use.
-Coordinate it with the dashboard's matching versioned migration.
+Coordinate it with every consumer's matching versioned migration.
