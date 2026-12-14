@@ -1,31 +1,159 @@
-# skills
+# Skills
 
-Skills, skills, skills for harnessing these things.
+Reusable agent workflows published from this repository.
 
-## Available Skills
+## Available skills
 
 | Skill | Description |
 | --- | --- |
-| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in a shared PostgreSQL queue with safe claims, progress history, and handoffs. |
+| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue. |
+| [security-audit](skills/security-audit/SKILL.md) | Defensively review source code and record verified high/critical security bugs using `task-queue`. |
 | [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
-| [security-audit](skills/security-audit/SKILL.md) | Defensive source review that records verified high and critical findings through `task-queue`. |
-| [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages using multiple search sources, then verify each candidate via oEmbed. |
-| [bug-solution-planner](skills/bug-solution-planner/SKILL.md) | Proposal-only bug solver: writes a thorough solution to `.bugs/solutions/SOLUTION-NNN.md`, indexes it, emails the proposal; never implements. |
-| [bug-implementer](skills/bug-implementer/SKILL.md) | Implements ONE approved solution from `.bugs/solutions/SOLUTION-NNN.md` after explicit operator approval, verifies, then ticks the bug. |
+| [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages. |
+| [bug-solution-planner](skills/bug-solution-planner/SKILL.md) | Prepare a proposal for one legacy `.bugs/` entry; never implements it. |
+| [bug-implementer](skills/bug-implementer/SKILL.md) | Implements one explicitly approved legacy `.bugs/solutions/` proposal. |
 
-## Install
+## Install skills globally
 
-Install a single skill with the [Skills CLI](https://skills.sh):
+Install skills for the current user/machine with the [Skills CLI](https://skills.sh).
+`security-audit` and `task-queue` are separate sibling skills; install both so
+the auditor can use the queue workflow:
 
 ```bash
-npx skills add https://github.com/minimo-io/skills --skill task-queue
-npx skills add https://github.com/minimo-io/skills --skill git-push
-npx skills add https://github.com/minimo-io/skills --skill borum-talks
-npx skills add https://github.com/minimo-io/skills --skill security-audit --skill task-queue
-npx skills add https://github.com/minimo-io/skills --skill youtube-search
-npx skills add https://github.com/minimo-io/skills --skill bug-solution-planner
-npx skills add https://github.com/minimo-io/skills --skill bug-implementer
+npx skills add https://github.com/minimo-io/skills \
+  --skill security-audit --skill task-queue --global
 ```
 
-Add `--global` for a user-level installation.
+They should appear as independent skills under the shared global location:
+
+```text
+~/.agents/skills/
+├── security-audit/SKILL.md
+└── task-queue/
+    ├── SKILL.md
+    └── scripts/tasks.sh
+```
+
+Use a skill by asking the agent to perform the relevant workflow or explicitly
+mentioning `@security-audit` / `@task-queue`. `security-audit` handles the
+review and evidence; `task-queue` handles repository identity and ticket
+operations. They are not nested inside one another.
+
+## Configure the shared task queue
+
+Requirements: Bash, Git, `psql`, and access to the dashboard's PostgreSQL
+database. The task-queue script reads `DATABASE_URL` from the process
+environment, then `~/.config/task-queue/env`, then the current repository's
+`.env`. For regular use, prefer the user-level file and restrict it to the
+current user:
+
+```bash
+mkdir -p ~/.config/task-queue
+cp ~/.agents/skills/task-queue/assets/env.example ~/.config/task-queue/env
+chmod 600 ~/.config/task-queue/env
+```
+
+Set `DATABASE_URL` locally in that file to the intended queue database. Never
+paste it into chat or print it in logs. For a dashboard-managed queue, use the
+same development database URL configured for the dashboard; do not use a
+read-only production URL. The dashboard owns its queue migrations. Do not run
+the skill's initial `database/schema.sql` against an existing dashboard
+database or register repositories unless explicitly requested.
+
+Set the script path once for the shell examples below:
+
+```bash
+TASK_QUEUE_SCRIPT="$HOME/.agents/skills/task-queue/scripts/tasks.sh"
+```
+
+## Task-queue command reference
+
+These commands are **read-only**:
+
+```bash
+bash "$TASK_QUEUE_SCRIPT" ping
+bash "$TASK_QUEUE_SCRIPT" project       # resolve this checkout from its origin repo name
+bash "$TASK_QUEUE_SCRIPT" projects      # list active registered repos
+bash "$TASK_QUEUE_SCRIPT" list cubiq-dashboard pending
+bash "$TASK_QUEUE_SCRIPT" show TASK-0000001
+```
+
+These commands **write to the shared database** and must only be used when the
+requested workflow authorizes that write:
+
+```bash
+bash "$TASK_QUEUE_SCRIPT" next cubiq-dashboard
+bash "$TASK_QUEUE_SCRIPT" claim TASK-0000001
+bash "$TASK_QUEUE_SCRIPT" note TASK-0000001 progress "Implemented the change."
+bash "$TASK_QUEUE_SCRIPT" status TASK-0000001 done "Verification passed."
+bash "$TASK_QUEUE_SCRIPT" release TASK-0000001 "Handing the task back."
+```
+
+`next` claims an item; do not use it just to inspect pending work. Use `list
+<project> pending` for inspection. Projects are matched by exact repository
+name; do not use a similarly named project as a substitute. See
+[`task-queue/SKILL.md`](skills/task-queue/SKILL.md) for the complete workflow
+and command set.
+
+## Register a bug idempotently
+
+`record-bug` creates a queue bug for an **already registered, active repository**.
+It requires a stable source key and returns an existing ticket with the same
+key rather than creating a duplicate. The key is stored in a label as
+`source:<key>`; keep it stable across reruns. It does not claim or close a
+ticket.
+
+```text
+tasks.sh record-bug <repo> <key> <priority> <pending|done|cancelled> <title> <description> <label> [--preview]
+```
+
+- Priority `1` is urgent/critical; `2` is high. Security findings use label
+  `security`.
+- Use `pending` for a new issue. `done` and `cancelled` are for explicit
+  historical imports, not new audit findings.
+- `--preview` performs a read-only check: it reports `would create`, `exists
+  BUG-…`, or `NO_MATCH <repo>` without inserting a row.
+- Without `--preview`, a new ticket is written to the shared database. An
+  unknown/inactive project returns `NO_MATCH`; the command never registers a
+  project automatically.
+
+Preview then create a verified high-severity security bug:
+
+```bash
+args=(cubiq-api security:authorization:src/routes/orders.ts:list 2 pending \
+  "Order listing missing authorization" \
+  "Commit <sha>; src/routes/orders.ts:123. Evidence: the handler returns another user's order without checking ownership. Recommended fix: enforce ownership before returning the record." \
+  security)
+
+bash "$TASK_QUEUE_SCRIPT" record-bug "${args[@]}" --preview
+# After reviewing the preview and confirming publication is authorized:
+bash "$TASK_QUEUE_SCRIPT" record-bug "${args[@]}"
+```
+
+Do not put credentials, personal data, exploit payloads, or step-by-step attack
+instructions in a ticket. If the project is not registered, report that
+blocker; do not reassign the finding or register the project without approval.
+
+## Use `security-audit`
+
+Ask the agent to audit an authorized repository, for example:
+
+```text
+@security-audit Review the current repository for confirmed high or critical
+security defects. Use task-queue to preview findings first; do not publish
+until I authorize ticket creation.
+```
+
+The audit is a defensive, static source review. It does not run exploits,
+probe live services, read secrets, or modify application code. Only verified
+high/critical findings are eligible for tickets: priority `2` for high or `1`
+for critical, `kind=bug`, label `security`. The skill checks repository
+identity and existing tickets, reports incomplete coverage, and does not claim
+or close tasks.
+
+For a scheduled audit, configure an OpenCode automation to load both sibling
+skills, read the current authorized repository inventory, and explicitly
+authorize only the intended `record-bug` writes. Review the scope, schedule,
+repository access, and write policy before enabling it. Scheduling is an
+OpenCode automation, not a cron script shipped in this repository.
