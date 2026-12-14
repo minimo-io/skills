@@ -1,6 +1,6 @@
 ---
 name: task-queue
-description: Work with a shared PostgreSQL queue of repository-scoped tasks and bugs. Use when the user asks to inspect, claim, update, release, or finish a queue item, or names a TASK-n or BUG-n reference.
+description: Work with a shared PostgreSQL queue of repository-scoped tasks and bugs. Use for tasks launched from Cubiq Dashboard and when asked to inspect, plan, claim, update, release, or finish a TASK-n or BUG-n.
 ---
 
 # Shared Task Queue
@@ -170,6 +170,7 @@ agents cannot claim the same pending item.
    they define the repository's test command and conventions.
 4. Follow the repository's branch/worktree instructions. Record the branch and
    worktree with `set-branch` when the project uses them.
+   For a bug, follow **Analyze a bug before editing** below.
 5. Record useful progress with `note`. Keep notes factual and include decisions,
    blockers, and handoff details.
 6. Verify the acceptance criteria and run the required tests. Do not mark an
@@ -181,6 +182,32 @@ agents cannot claim the same pending item.
    the decision needed. If you must return the work, use `release` with a clear
    handoff message.
 9. Report the outcome and stop. Do not claim a second item.
+
+## Analyze a bug before editing
+
+When Cubiq Dashboard launches a bug through **Ejecutar**, work on the exact
+bug in the launch prompt. This is an execution request for the ticket's scope;
+analysis is the first part of the work, not a separate approval step.
+
+1. Read the ticket history and the relevant code at the current commit.
+   Check whether the reported behavior is still present and identify the root
+   cause. Cite file and line and distinguish confirmed evidence from unknowns.
+   For security bugs, use static evidence and omit exploitation steps.
+2. Choose the smallest correct fix. Where there are meaningful alternatives,
+   compare tradeoffs. Note regression risks and how to verify the result.
+   Record the finding and intended fix as a `progress` note on the ticket so
+   it is visible in the dashboard.
+3. Continue within the ticket's scope. If a product, security, or scope
+   decision is needed, use the existing `blocked` workflow and record the
+   question, context, and options in the ticket. If the bug is already fixed,
+   record the evidence and verify before closing it without code changes. If
+   it cannot be verified and you need more information, block it instead of
+   guessing or marking it done.
+
+If the ticket explicitly requests analysis only, a dashboard execution still
+records the analysis and recommendation in the ticket and completes that
+deliverable without implementing a fix. If asked separately for a read-only
+proposal outside an execution, do not claim the bug or change its status.
 
 ## Reference-width migration
 

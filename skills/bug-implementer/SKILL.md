@@ -17,7 +17,7 @@ description: Implements ONE already-written solution from .bugs/solutions/SOLUTI
 
 5. Read `.bugs/solutions/SOLUTION-NNN.md` completely and the matching entry in `.bugs/BUGS.md`.
 6. **Dirty-tree guard:** run `git status --short`. If any file named in the proposal has uncommitted changes, stop and ask the user before touching it.
-7. **Staleness guard:** compare current `HEAD` with the proposal's `Analyzed commit`. If they differ, run `git diff --name-only <analyzed-commit>..HEAD -- <files named in the proposal>`. If any proposed file changed, report "proposal stale — re-run bug-solution-planner", leave the status unchanged, and stop. Never improvise.
+7. **Staleness guard:** compare current `HEAD` with the proposal's `Analyzed commit`. If they differ, run `git diff --name-only <analyzed-commit>..HEAD -- <files named in the proposal>`. If any proposed file changed, report that the legacy proposal is stale, leave the status unchanged, and stop. For a bug tracked in the shared queue, ask for a fresh `task-queue` proposal. Never improvise.
 8. **Operator approval gate:** present the final plan and wait for explicit approval (rule 2). Only after approval set the solution status to `APPROVED` with a dated note (`Implementation approved by operator — <date>`) and proceed to the first code edit.
 
 ## Implementation

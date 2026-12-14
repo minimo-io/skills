@@ -6,12 +6,11 @@ Reusable agent workflows published from this repository.
 
 | Skill | Description |
 | --- | --- |
-| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue. |
+| [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue, including proposal-only bug fix planning. |
 | [security-audit](skills/security-audit/SKILL.md) | Defensively review source code and record verified high/critical security bugs using `task-queue`. |
 | [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages. |
-| [bug-solution-planner](skills/bug-solution-planner/SKILL.md) | Prepare a proposal for one legacy `.bugs/` entry; never implements it. |
 | [bug-implementer](skills/bug-implementer/SKILL.md) | Implements one explicitly approved legacy `.bugs/solutions/` proposal. |
 
 ## Install skills globally
@@ -95,6 +94,16 @@ bash "$TASK_QUEUE_SCRIPT" release TASK-0000001 "Handing the task back."
 name; do not use a similarly named project as a substitute. See
 [`task-queue/SKILL.md`](skills/task-queue/SKILL.md) for the complete workflow
 and command set.
+
+### Execute a bug from Cubiq Dashboard
+
+Open the bug in **Tareas** and click **Ejecutar**. The dashboard launches a
+session for that exact ticket. Before editing, the agent checks the report
+against the current code and records the root cause, intended fix, and
+verification plan in the ticket history. It then works within the ticket's
+scope. If a decision is needed, the question and options appear in the
+blocked ticket. For analysis without implementation, specify that scope in
+the ticket description before executing it.
 
 ## Register a bug idempotently
 

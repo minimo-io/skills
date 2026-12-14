@@ -3,7 +3,7 @@
 ## `git-commit-workflow` renamed to `git-push`; repo `AGENTS.md` removed (2026-12-14)
 
 - Use `skills/git-push/` (frontmatter `name: git-push`). The old name `git-commit-workflow` is gone from `README.md` and the skill folder; do not reintroduce it.
-- This repo no longer has a root `AGENTS.md`. Do not recreate it. Generic `AGENTS.md` references inside `bug-implementer` and `bug-solution-planner` mean the target project's file, not this repo's.
+- This repo no longer has a root `AGENTS.md`. Do not recreate it. Generic `AGENTS.md` references inside `bug-implementer` mean the target project's file, not this repo's.
 
 ## Legacy file-based `tasks` skill removed
 
@@ -41,6 +41,6 @@
 
 ## Bug skills imported from malthaus-app
 
-- `bug-hunter`, `bug-solution-planner`, and `bug-implementer` were copied verbatim from the malthaus-app project (`malthaus-app/.agents/skills/`) and are kept as-is here.
-- They are intentionally project-coupled: Malthaus email branding and recipient, the `POST $PUBLIC_API_BASE_URL/notifications/email` + `$CUBIQ_API_KEY` transport, SvelteKit scope paths, `npm run check`, and the Tauri version-bump rule. Each project that installs them must adapt those specifics.
-- Shared `.bugs/` domain: `BUGS.md` is owned by `bug-hunter` (only it adds/ticks bugs), `SOLUTIONS.md` indexes `solutions/SOLUTION-NNN.md` proposals, and `bug-implementer` applies exactly one approved solution after explicit operator approval.
+- The legacy `bug-hunter`, `bug-solution-planner`, and `bug-implementer` skills originated in `malthaus-app`.
+- `task-queue` handles bug analysis as part of execution from Cubiq Dashboard. Record the intended fix in the ticket before editing and use the existing blocked workflow when a decision is needed.
+- `bug-implementer` still handles existing `.bugs/solutions/` proposals after explicit operator approval.
