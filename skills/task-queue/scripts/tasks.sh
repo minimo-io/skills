@@ -75,6 +75,8 @@ Usage: tasks.sh <command> [args]
   release <ref> <message>                give the item back (status -> pending)
   unblock <ref> <answer>                 answer a blocked item and requeue it
   add <project> <task|bug> <priority 1-4> <title> [description] [labels,comma,separated]
+  record-bug <repo> <key> <priority> <pending|done|cancelled> <title> <description> <label> [--preview]
+                                         record a bug once per repository and key
 EOF
 }
 
@@ -423,6 +425,59 @@ SQL
   echo "created $out"
 }
 
+cmd_record_bug() {
+  local repo="${1:?repository name required}" key="${2:?stable key required}"
+  local priority="${3:?priority required}" status="${4:?status required}"
+  local title="${5:?title required}" description="${6:?description required}"
+  local label="${7:?label required}" preview=false out
+  case "${8:-}" in
+    '') ;;
+    --preview) preview=true ;;
+    *) return 2 ;;
+  esac
+  [[ "$key" =~ ^[a-zA-Z0-9._:/-]+$ && "$label" =~ ^[a-z0-9-]+$ ]] || return 2
+  case "$priority" in 1|2|3|4) ;; *) return 2;; esac
+  case "$status" in pending|done|cancelled) ;; *) return 2;; esac
+
+  out=$(sqlv -v repo="$repo" -v identity="source:$key" -v priority="$priority" \
+    -v status="$status" -v title="$title" -v description="$description" \
+    -v label="$label" -v preview="$preview" <<'SQL'
+\if :preview
+BEGIN READ ONLY;
+\else
+BEGIN ISOLATION LEVEL READ COMMITTED;
+SELECT id FROM tasks_queue.projects WHERE repo_name = :'repo' AND active FOR NO KEY UPDATE
+\g /dev/null
+\endif
+WITH project AS (
+  SELECT id FROM tasks_queue.projects WHERE repo_name = :'repo' AND active
+), existing AS (
+  SELECT t.ref FROM tasks_queue.tasks t JOIN project p ON p.id = t.project_id
+  WHERE t.kind = 'bug' AND :'identity' = ANY(t.labels)
+  ORDER BY t.id LIMIT 1
+)
+\if :preview
+SELECT COALESCE((SELECT 'exists ' || ref FROM existing),
+                (SELECT 'would create' FROM project), 'NO_MATCH');
+\else
+, inserted AS (
+  INSERT INTO tasks_queue.tasks
+    (project_id, kind, title, description, priority, status, labels, finished_at)
+  SELECT id, 'bug', :'title', :'description', :'priority'::smallint, :'status',
+         ARRAY[:'label', :'identity'], CASE WHEN :'status' <> 'pending' THEN now() END
+  FROM project WHERE NOT EXISTS (SELECT FROM existing)
+  RETURNING ref
+)
+SELECT COALESCE((SELECT 'exists ' || ref FROM existing),
+                (SELECT 'created ' || ref FROM inserted), 'NO_MATCH');
+\endif
+COMMIT;
+SQL
+)
+  if [ "$out" = NO_MATCH ]; then echo "NO_MATCH $repo" >&2; return 1; fi
+  printf '%s\n' "$out"
+}
+
 main() {
   local c="${1:-}"; shift || true
   case "$c" in
@@ -442,6 +497,7 @@ main() {
     release) cmd_release "$@";;
     unblock) cmd_unblock "$@";;
     add) cmd_add "$@";;
+    record-bug) cmd_record_bug "$@";;
     ""|-h|--help|help) usage;;
     *) echo "Unknown command: $c" >&2; usage >&2; exit 2;;
   esac

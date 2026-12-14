@@ -14,7 +14,7 @@ description: Proposal-only bug solver. Reads the known-bug list in .bugs/BUGS.md
 
 ## Where bugs and solutions live (separate domains — never mix them)
 
-4. `.bugs/BUGS.md` — the bug list, owned by `bug-hunter`. Read it; never reword entries. The only allowed edit is ticking a bug proven already fixed during verification (rule 10).
+4. `.bugs/BUGS.md` — the legacy bug list. Read it; never reword entries. The only allowed edit is ticking a bug proven already fixed during verification (rule 10).
 5. `.bugs/SOLUTIONS.md` — the solution index only, newest proposal on top. The full plan always lives in the per-solution file.
 6. `.bugs/solutions/SOLUTION-NNN.md` — one file per **solution**, created on the first proposal. The file name is the solution ID and must never equal a bug file/ID. Each solution file references the `BUG-NNN` it attempts to solve. **Never delete or rename a solution file**: it is the permanent audit trail (same principle as `.tasks/`).
 7. Status values: `PENDING APPROVAL`, `APPROVED`, `IMPLEMENTED`. `APPROVED` and `IMPLEMENTED` are managed by `bug-implementer`. There is no rejection/blocking flow and no revision history: a bug with an existing solution is not proposed again.
@@ -54,7 +54,7 @@ description: Proposal-only bug solver. Reads the known-bug list in .bugs/BUGS.md
     - `## Open questions` — or "None."
 17. The body is always the current plan. There is no revision history: a bug with an existing solution is not re-proposed.
 
-## Email the proposal (same pipeline as bug-hunter)
+## Email the proposal
 
 18. Send ONE email to `cubiqlabs@gmail.com` right after the files are updated:
     - **Transport:** `POST $PUBLIC_API_BASE_URL/notifications/email` with header `Authorization: Bearer $CUBIQ_API_KEY` (both from this repo's `.env`; never print or commit the key).

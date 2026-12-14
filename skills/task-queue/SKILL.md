@@ -122,6 +122,13 @@ canonical reference in new branch names and progress notes.
 
 - `kind`: `task` (new work) or `bug` (something broken).
 - Security findings are bugs with the `security` label and priority 1 or 2.
+- For authorized security reports or one-time legacy imports, use
+  `record-bug <exact-repo-name> <stable-key> <priority> <pending|done|cancelled> <title> <description> <label> [--preview]`.
+  The `--preview` form is read-only. An existing bug with the same `source:<stable-key>`
+  label in that repository is returned without changing it; keep that label for
+  repeat imports. The command requires an active queue registration and does not
+  claim a bug. Use `pending` for new findings; historical imports may initialize
+  resolved entries as `done` or withdrawn entries as `cancelled`.
 - Priority: 1 urgent, 2 high, 3 normal, 4 low.
 - Queue order: priority, creation time, then numeric ID.
 - Status: `pending`, `in_progress`, `blocked`, `in_review`, `done`, `failed`,

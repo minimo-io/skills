@@ -9,9 +9,8 @@ Skills, skills, skills for harnessing these things.
 | [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in a shared PostgreSQL queue with safe claims, progress history, and handoffs. |
 | [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
-| [security-audit-runner](skills/security-audit-runner/SKILL.md) | Automated security audits powered by the Cloudflare security-audit skill via headless opencode, with Telegram notifications. |
+| [security-audit](skills/security-audit/SKILL.md) | Defensive source review that records verified high and critical findings through `task-queue`. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages using multiple search sources, then verify each candidate via oEmbed. |
-| [bug-hunter](skills/bug-hunter/SKILL.md) | Read-only repo bug audit loop over `.bugs/BUGS.md`: ticks fixed bugs, adds at most one new bug per run, emails a Spanish report. |
 | [bug-solution-planner](skills/bug-solution-planner/SKILL.md) | Proposal-only bug solver: writes a thorough solution to `.bugs/solutions/SOLUTION-NNN.md`, indexes it, emails the proposal; never implements. |
 | [bug-implementer](skills/bug-implementer/SKILL.md) | Implements ONE approved solution from `.bugs/solutions/SOLUTION-NNN.md` after explicit operator approval, verifies, then ticks the bug. |
 
@@ -23,9 +22,8 @@ Install a single skill with the [Skills CLI](https://skills.sh):
 npx skills add https://github.com/minimo-io/skills --skill task-queue
 npx skills add https://github.com/minimo-io/skills --skill git-push
 npx skills add https://github.com/minimo-io/skills --skill borum-talks
-npx skills add https://github.com/minimo-io/skills --skill security-audit-runner
+npx skills add https://github.com/minimo-io/skills --skill security-audit --skill task-queue
 npx skills add https://github.com/minimo-io/skills --skill youtube-search
-npx skills add https://github.com/minimo-io/skills --skill bug-hunter
 npx skills add https://github.com/minimo-io/skills --skill bug-solution-planner
 npx skills add https://github.com/minimo-io/skills --skill bug-implementer
 ```
