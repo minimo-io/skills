@@ -1,5 +1,10 @@
 # Lessons learned
 
+## `git-commit-workflow` renamed to `git-push`; repo `AGENTS.md` removed (2026-12-14)
+
+- Use `skills/git-push/` (frontmatter `name: git-push`). The old name `git-commit-workflow` is gone from `README.md` and the skill folder; do not reintroduce it.
+- This repo no longer has a root `AGENTS.md`. Do not recreate it. Generic `AGENTS.md` references inside `bug-implementer` and `bug-solution-planner` mean the target project's file, not this repo's.
+
 ## Legacy file-based `tasks` skill removed
 
 - The legacy `tasks` skill and `.tasks/TASKS.md` were removed in `ae7ab2c`. Do not recreate them, and do not treat the old `.tasks/` guidance as current.

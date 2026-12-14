@@ -7,7 +7,7 @@ Skills, skills, skills for harnessing these things.
 | Skill | Description |
 | --- | --- |
 | [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in a shared PostgreSQL queue with safe claims, progress history, and handoffs. |
-| [git-commit-workflow](skills/git-commit-workflow/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
+| [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
 | [security-audit-runner](skills/security-audit-runner/SKILL.md) | Automated security audits powered by the Cloudflare security-audit skill via headless opencode, with Telegram notifications. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages using multiple search sources, then verify each candidate via oEmbed. |
@@ -21,7 +21,7 @@ Install a single skill with the [Skills CLI](https://skills.sh):
 
 ```bash
 npx skills add https://github.com/minimo-io/skills --skill task-queue
-npx skills add https://github.com/minimo-io/skills --skill git-commit-workflow
+npx skills add https://github.com/minimo-io/skills --skill git-push
 npx skills add https://github.com/minimo-io/skills --skill borum-talks
 npx skills add https://github.com/minimo-io/skills --skill security-audit-runner
 npx skills add https://github.com/minimo-io/skills --skill youtube-search
