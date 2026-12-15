@@ -1,12 +1,12 @@
 ---
 name: skills-updater
-description: Check, install if missing, and update the three Cubiq agent skills globally on this machine from the canonical skills repository. Use only when explicitly asked to update the global skills.
+description: Check, install if missing, and update the four Cubiq agent skills globally on this machine from the canonical skills repository. Use only when explicitly asked to update the global skills.
 ---
 
 # Global Skills Updater
 
-Ensure the global copies of `task-queue`, `security-audit`, and this
-`skills-updater` skill exist and match the canonical `minimo-io/skills`
+Ensure the global copies of `task-queue`, `security-audit`, `cubiq-repo-status`,
+and this `skills-updater` skill exist and match the canonical `minimo-io/skills`
 repository. Install missing skills and update existing ones. These skills are
 shared by projects on this machine; never install them into individual project
 repositories.
@@ -21,7 +21,7 @@ with the install command in the README, then open a new session.
 - Run only when the user explicitly asks to update the global skills. Merely
   asking whether updates exist is not authorization to install them.
 - Update exactly these directories under `~/.agents/skills/`:
-  `task-queue`, `security-audit`, and `skills-updater`.
+  `task-queue`, `security-audit`, `cubiq-repo-status`, and `skills-updater`.
 - Do not update, remove, or install any other skill. Do not edit project files,
   task-queue data, schemas, automation schedules, or credentials.
 - Do not run a security audit, create tickets, send email, commit, or push as
@@ -36,14 +36,15 @@ with the install command in the README, then open a new session.
    target path, allow it to be absent; mark it as needing installation. If an
    existing target is not a directory or is a symlink, stop and report the
    discrepancy rather than overwriting an unexpected location.
-2. Record which of the three target directories already exist and the names of
+2. Record which of the four target directories already exist and the names of
    all global skill directories. Keep this baseline for post-install checks.
-3. Install all three skills together for OpenCode. The Skills CLI creates
+3. Install all four skills together for OpenCode. The Skills CLI creates
    missing target directories and replaces stale copies:
 
    ```bash
    npx --yes skills add https://github.com/minimo-io/skills \
-     --skill task-queue --skill security-audit --skill skills-updater \
+     --skill task-queue --skill security-audit --skill cubiq-repo-status \
+     --skill skills-updater \
      --global --agent opencode --yes
    ```
 
@@ -68,21 +69,22 @@ with the install command in the README, then open a new session.
    ```bash
    diff -qr "$SOURCE/skills/task-queue" "$HOME/.agents/skills/task-queue"
    diff -qr "$SOURCE/skills/security-audit" "$HOME/.agents/skills/security-audit"
+   diff -qr "$SOURCE/skills/cubiq-repo-status" "$HOME/.agents/skills/cubiq-repo-status"
    diff -qr "$SOURCE/skills/skills-updater" "$HOME/.agents/skills/skills-updater"
    ```
 
-   Here, `SOURCE` is the `skills` repository in that temporary clone. All three
+   Here, `SOURCE` is the `skills` repository in that temporary clone. All four
    comparisons must succeed with no differences. Remove only the temporary
    directory created by this run after verification.
-5. Confirm all three target directories now exist. Confirm that no global skill
-   outside these three was added, removed, or modified, and run:
+5. Confirm all four target directories now exist. Confirm that no global skill
+   outside these four was added, removed, or modified, and run:
 
    ```bash
    bash -n "$HOME/.agents/skills/task-queue/scripts/tasks.sh"
    ```
 
 6. Report which targets were newly installed versus updated, the source commit,
-   the three comparison results, and any installer warnings. If installation,
+   the four comparison results, and any installer warnings. If installation,
    comparison, or syntax verification fails, clearly report which checks failed;
    do not claim the update succeeded or silently retry.
 
