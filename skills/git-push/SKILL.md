@@ -1,20 +1,67 @@
 ---
 name: git-push
-description: Rules for committing, bumping versions, and pushing to git. Use whenever asked to commit, save, bump version, push, push to remote, or release, or when asked to "bump commit and push", "commit and push", or "just push" — or before you run any git write command yourself.
+description: Analyze local changes, bump the version, commit, and push automatically. Use whenever the user invokes @git-push or asks to commit, save, bump, push, release, "bump commit and push", "commit and push", or "just push" — or before you run any git write command yourself.
 ---
 
 # Git Bump / Commit / Push
 
-1. `git pull` first, at the start of a session.
-2. Never commit without an explicit order ("commit", "commit and push", "save"). Fixing a bug is not a commit order.
-3. Never push without an explicit order. If told "commit and push", push right after committing — don't ask again. If only told "commit", stop there.
-4. Commit messages start with `AGENT:`.
-5. Always `git add -A` before committing.
-6. State the most important changes in the commit message. End the message with the number of other changes, and omit `+0 changes` when there are no other changes. Example: `AGENT: Login screen bug fix, new helper function for username fetch +18 changes`.
-7. Before committing, show staged files + a short diff summary.
-8. Commit and bump are independent — a commit order never implies a bump, and a bump order never implies a commit. Only bump when explicitly told to ("bump", "bump version", "release"), or if the repo's own convention is to bump on every commit (check first, don't assume). Bump BEFORE committing, never after. Always bump **patch** unless explicitly told to bump minor or major.
-    - Node/Tauri: `package.json` (and `src-tauri/tauri.conf.json` if present, keeping both numbers equal).
-    - Go: a version string, usually one of — a `VERSION` file, a `const Version = "x.y.z"` (e.g. in `version.go` or `main.go`). Check which one the repo actually uses before bumping; don't add a new mechanism.
-9. Never commit secrets (.env, keys, tokens).
-10. Confirm before destructive commands: force push, `reset --hard`, `checkout --` (discards changes), `clean -fd`, branch deletion.
-11. Prior bumps/commits/pushes earlier in the conversation are not standing permission — each one needs its own explicit ask.
+Invoking this skill (for example `@git-push`) is explicit authorization to run
+the complete workflow on the current repository without asking for another
+confirmation: inspect the changes, bump the version, stage, commit, and push.
+
+Do not ask whether to commit, whether to bump, or whether to push. Only stop
+when the target repository is ambiguous, a secret is present, the branch has
+diverged, or a git command fails.
+
+This skill authorizes git operations only. It never authorizes deploys, builds,
+container restarts, production configuration changes, or changes to a different
+repository.
+
+## Workflow
+
+1. Resolve the target repository from the current working directory or the
+   repository the user named. If the working directory is not a git repository
+   and the target is ambiguous, stop and ask which repository to use.
+2. Run `git status --short --branch`. Inspect staged, unstaged, and untracked
+   changes with `git diff`, `git diff --cached`, and the relevant untracked
+   files.
+3. If the branch is behind its upstream and the working tree is clean, run
+   `git pull --ff-only`. If the tree is dirty or the branch has diverged, do not
+   stash, reset, or discard anything; stop and report the blocker.
+4. If there are no local changes and no commits ahead of the upstream, report
+   that there is nothing to commit or push and stop. If there are no local
+   changes but commits ahead, push them and report the result.
+5. If there are local changes, identify what changed and summarize the main
+   change(s) for the commit message.
+6. Bump the version before committing:
+   - Always bump **patch** unless the user explicitly asked for minor or major.
+   - Use the repository's existing mechanism. For Node/Tauri, update
+     `package.json` and `src-tauri/tauri.conf.json` if present, keeping both
+     numbers equal. For Go, update the existing version file or version
+     constant. For other repositories, use the version file or constant the
+     project already uses.
+   - Do not add a new versioning mechanism. If the repository has no version
+     mechanism, skip the bump and say so in the final report.
+7. `git add -A`.
+8. Create a commit message that starts with `AGENT:`, states the most important
+   changes, and ends with the number of other changes. Omit `+0 changes` when
+   there are no other changes. Example:
+   `AGENT: Login screen bug fix, new helper function for username fetch +18 changes`.
+9. Push the current branch to its upstream. If it has no upstream but `origin`
+   exists, push with `git push -u origin HEAD`. Do not ask for another
+   confirmation.
+10. Report the branch, commit hash, push result, whether a bump was applied or
+    skipped, and any remaining risk.
+
+## Safety
+
+- Never commit secrets such as `.env` files, private keys, tokens, credentials,
+  or generated secrets. If a secret is present in the changes, stop before
+  staging or committing and report it.
+- Before committing, confirm the staged file list does not contain secrets.
+- Confirm before destructive commands: force push, `reset --hard`, `checkout --`
+  (discards changes), `clean -fd`, branch deletion.
+- If `git pull` produces conflicts, stop and report them. Do not resolve
+  conflicts automatically.
+- Each invocation of this skill authorizes one complete run on the current
+  changes. It is not standing permission for later changes.

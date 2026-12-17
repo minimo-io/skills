@@ -10,7 +10,7 @@ Reusable agent workflows published from this repository.
 | [security-audit](skills/security-audit/SKILL.md) | Defensively review source code and record verified high/critical security bugs using `task-queue`. |
 | [cubiq-repo-status](skills/cubiq-repo-status/SKILL.md) | Read-only check for local file changes and commits ahead across repositories configured in Cubiq Dashboard. |
 | [skills-updater](skills/skills-updater/SKILL.md) | On request, update and verify the five Cubiq skills installed globally on this machine. |
-| [git-push](skills/git-push/SKILL.md) | Rules for committing, bumping versions, and pushing to git. |
+| [git-push](skills/git-push/SKILL.md) | Analyze changes, bump the version, commit, and push automatically. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages. |
 
