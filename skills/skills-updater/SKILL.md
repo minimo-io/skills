@@ -5,7 +5,7 @@ description: Check, install if missing, and update the five Cubiq agent skills g
 
 # Global Skills Updater
 
-Ensure the global copies of `task-queue`, `security-audit`, `cubiq-repo-status`,
+Ensure the global copies of `task-queue`, `security-audit`, `git-status`,
 `git-push`, and this `skills-updater` skill exist and match the canonical
 `minimo-io/skills` repository. Install missing skills and update existing ones.
 These skills are shared by projects on this machine; never install them into
@@ -21,7 +21,7 @@ with the install command in the README, then open a new session.
 - Run only when the user explicitly asks to update the global skills. Merely
   asking whether updates exist is not authorization to install them.
 - Update exactly these directories under `~/.agents/skills/`:
-  `task-queue`, `security-audit`, `cubiq-repo-status`, `git-push`, and
+  `task-queue`, `security-audit`, `git-status`, `git-push`, and
   `skills-updater`.
 - Do not update, remove, or install any other skill. Do not edit project files,
   task-queue data, schemas, automation schedules, or credentials.
@@ -44,7 +44,7 @@ with the install command in the README, then open a new session.
 
    ```bash
    npx --yes skills add https://github.com/minimo-io/skills \
-     --skill task-queue --skill security-audit --skill cubiq-repo-status \
+     --skill task-queue --skill security-audit --skill git-status \
      --skill git-push --skill skills-updater \
      --global --agent opencode --yes
    ```
@@ -70,7 +70,7 @@ with the install command in the README, then open a new session.
    ```bash
    diff -qr "$SOURCE/skills/task-queue" "$HOME/.agents/skills/task-queue"
    diff -qr "$SOURCE/skills/security-audit" "$HOME/.agents/skills/security-audit"
-   diff -qr "$SOURCE/skills/cubiq-repo-status" "$HOME/.agents/skills/cubiq-repo-status"
+   diff -qr "$SOURCE/skills/git-status" "$HOME/.agents/skills/git-status"
    diff -qr "$SOURCE/skills/git-push" "$HOME/.agents/skills/git-push"
    diff -qr "$SOURCE/skills/skills-updater" "$HOME/.agents/skills/skills-updater"
    ```

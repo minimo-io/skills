@@ -8,7 +8,7 @@ Reusable agent workflows published from this repository.
 | --- | --- |
 | [task-queue](skills/task-queue/SKILL.md) | Work repository-scoped tasks and bugs in the shared PostgreSQL queue, including bug analysis before execution. |
 | [security-audit](skills/security-audit/SKILL.md) | Defensively review source code and record verified high/critical security bugs using `task-queue`. |
-| [cubiq-repo-status](skills/cubiq-repo-status/SKILL.md) | Read-only check for local file changes and commits ahead across repositories configured in Cubiq Dashboard. |
+| [git-status](skills/git-status/SKILL.md) | Read-only, brief status of local changes and pending commits for the current repository or Dashboard-configured repositories. |
 | [skills-updater](skills/skills-updater/SKILL.md) | On request, update and verify the five Cubiq skills installed globally on this machine. |
 | [git-push](skills/git-push/SKILL.md) | Analyze changes, bump the version, commit, and push automatically. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
@@ -22,7 +22,7 @@ the auditor can use the queue workflow:
 
 ```bash
 npx skills add https://github.com/minimo-io/skills \
-  --skill security-audit --skill task-queue --skill cubiq-repo-status \
+  --skill security-audit --skill task-queue --skill git-status \
   --skill git-push --skill skills-updater \
   --global --agent opencode --yes
 ```
@@ -33,7 +33,7 @@ should appear as independent siblings under the shared global location:
 ```text
 ~/.agents/skills/
 ├── security-audit/SKILL.md
-├── cubiq-repo-status/SKILL.md
+├── git-status/SKILL.md
 ├── git-push/SKILL.md
 ├── skills-updater/SKILL.md
 └── task-queue/
@@ -42,7 +42,7 @@ should appear as independent siblings under the shared global location:
 ```
 
 Use a skill by asking the agent to perform the relevant workflow or explicitly
-mentioning `@security-audit`, `@task-queue`, `@cubiq-repo-status`, `@git-push`,
+mentioning `@security-audit`, `@task-queue`, `@git-status`, `@git-push`,
 or `@skills-updater`.
 `security-audit` handles the review and evidence; `task-queue` handles
 repository identity and ticket operations. They are not nested inside one
@@ -53,7 +53,7 @@ another.
 The installed copies do not update automatically when this repository changes.
 On this machine, ask `@skills-updater` to update the global skills. It installs
 any missing copies and refreshes `task-queue`, `security-audit`,
-`cubiq-repo-status`, `git-push`, and itself from
+`git-status`, `git-push`, and itself from
 the latest `main`, then compares the installed directories with the source and
 reports the commit. It does not modify individual project repositories or
 schedule background updates. Start a new agent session after updating so it
