@@ -67,26 +67,39 @@ before making changes.
    - Set method, full URL, path/query parameters, headers, body, and auth.
    - Use collection/environment variables for base URLs and configurable
      credentials. Never populate a real secret into a shared collection.
-   - Keep request bodies valid and aligned with DTO/schema validation. Use
-     example placeholders or safe dummy values only.
+   - Account for **every property** in each request DTO/schema, including
+     optional properties. Include them in the illustrative request body by
+     default, using the DTO's documented example or a safe value. If a property
+     is intentionally omitted from the body example, explicitly explain that
+     omission and how to supply it.
+   - Keep request bodies valid and aligned with DTO/schema types, validation,
+     defaults, and constraints. Use example placeholders or safe dummy values
+     only.
    - Avoid adding scripts unless useful and supported by the API contract.
      Scripts must not trigger external side effects or expose secrets.
 6. **Document each request.** Add a concise Postman description that covers:
    - what the endpoint does;
-   - required and optional inputs, formats, defaults, and constraints;
+   - every request DTO/schema property, with its type, required/optional
+     status, description, example, default, and validation constraints when
+     specified by the source;
    - required authorization and relevant headers;
+   - every response DTO/schema property, with its type and documented meaning;
    - confirmed success status and response data shape; and
    - important documented error statuses and their meaning.
 
-   Describe the API's actual response envelope when present. Do not invent
-   response fields, error codes, or status codes. If the source is unclear or
-   incomplete, state the uncertainty rather than presenting a guess as fact.
+   Reconcile descriptions and saved JSON examples against the complete request
+   and response DTO/schema property lists. Do not omit optional fields merely
+   because they are optional. Describe the API's actual response envelope when
+   present. Do not invent fields, error codes, or status codes. If the source
+   is unclear or incomplete, state the uncertainty rather than presenting a
+   guess as fact.
 7. **Add saved response examples.** When response contracts are available,
    attach clearly named success examples with representative JSON and status
    codes. Add error examples when useful and supported by the source. Mark
    examples as illustrative; use obviously fake tokens, secrets, identifiers,
-   and personal data. Never save a real response containing credentials or
-   sensitive data. A saved example is documentation, not a live test.
+   and personal data. Include every response DTO/schema property in the
+   example. Never save a real response containing credentials or sensitive
+   data. A saved example is documentation, not a live test.
 8. **Verify the saved collection.** Read it back from Postman and confirm
    collection/folder placement, request names, methods, full URLs, auth, bodies,
    descriptions, and examples. Verify each in-scope route appears exactly once
@@ -105,6 +118,9 @@ before making changes.
 - Use short, predictable request names based on the final route segment.
 - Prefer concise Markdown headings and bullets over copying entire source
   comments into Postman.
+- Treat DTO/schema property coverage as a completeness requirement, not an
+  optional summary: enumerate every input and output property and reconcile
+  request bodies and saved response examples against that inventory.
 - Separate confirmed behavior from examples and assumptions.
 - Keep examples structurally realistic but unmistakably non-production.
 - Do not claim the API was tested merely because the collection or saved
