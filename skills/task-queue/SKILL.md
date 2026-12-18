@@ -98,8 +98,14 @@ Run:
 bash "$TASK_QUEUE_SCRIPT" project
 ```
 
-- A project slug means the repository is registered.
-- `NO_MATCH <repo>` means it is not registered. Ask the user to register it.
+- A project slug means the repository is registered in the task queue.
+- `AVAILABLE <repo>` means it is not registered in the queue yet, but it is an
+  enabled Dashboard product with a matching GitHub repository URL and can be
+  selected when creating a task in the Dashboard.
+- `NO_MATCH <repo>` means it is neither registered in the queue nor available
+  from the Dashboard product catalog. Ask the user before registering it.
+- `PRODUCT_CATALOG_UNAVAILABLE` means this database cannot check Dashboard
+  products. Check `DATABASE_URL`; do not treat this as `NO_MATCH`.
 - `NOT_IN_A_REPO` or `NO_REMOTE` means Git cannot identify the repository.
 - Never claim work for another project to bypass a missing registration.
 

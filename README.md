@@ -22,21 +22,22 @@ Install skills for the current user/machine with the [Skills CLI](https://skills
 the auditor can use the queue workflow:
 
 ```bash
-npx skills add https://github.com/minimo-io/skills \
+npx --yes skills add https://github.com/minimo-io/skills \
   --skill security-audit --skill task-queue --skill git-status \
   --skill git-push --skill skills-updater \
-  --global --agent opencode --yes
+  --global --agent '*' --yes
 ```
 
 Run the installation once per agent host, not once per project. These five
 skills are maintained by `skills-updater`. Install `postman-docs` separately:
 
 ```bash
-npx skills add https://github.com/minimo-io/skills \
-  --skill postman-docs --global --agent opencode --yes
+npx --yes skills add https://github.com/minimo-io/skills \
+  --skill postman-docs --global --agent '*' --yes
 ```
 
-The skills appear as independent siblings under the shared global location:
+The CLI places shared skill sources under the global location and makes them
+available in each targeted agent's global skill directory:
 
 ```text
 ~/.agents/skills/

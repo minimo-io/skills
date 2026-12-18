@@ -165,10 +165,41 @@ cmd_project() {
     return 0
   fi
   slug=$(sqlv -v repo="$repo" <<'SQL'
-SELECT slug FROM tasks_queue.projects WHERE repo_name = :'repo' AND active;
+SELECT slug FROM tasks_queue.projects WHERE repo_name = :'repo';
 SQL
 )
-  if [ -z "$slug" ]; then echo "NO_MATCH $repo"; else echo "$slug"; fi
+  if [ -n "$slug" ]; then
+    echo "$slug"
+    return 0
+  fi
+
+  # Match the Dashboard's task-repository picker: in addition to registered
+  # queue projects, it includes enabled products with a GitHub repository URL.
+  local has_products
+  has_products=$(sqlv -c "SELECT to_regclass('public.products') IS NOT NULL;")
+  if [ "$has_products" != "t" ]; then
+    echo "PRODUCT_CATALOG_UNAVAILABLE (check DATABASE_URL)"
+    return 0
+  fi
+
+  local available
+  available=$(sqlv -v repo="$repo" <<'SQL'
+SELECT 'yes'
+FROM public.products
+WHERE enabled = true
+  AND github_url IS NOT NULL
+  AND regexp_replace(
+        regexp_replace(rtrim(github_url, '/'), '^.*[/:]', ''),
+        '[.]git$', '', 'i'
+      ) = :'repo'
+LIMIT 1;
+SQL
+)
+  if [ -n "$available" ]; then
+    echo "AVAILABLE $repo"
+  else
+    echo "NO_MATCH $repo"
+  fi
 }
 
 cmd_projects() {
