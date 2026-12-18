@@ -11,6 +11,7 @@ Reusable agent workflows published from this repository.
 | [git-status](skills/git-status/SKILL.md) | Read-only, brief status of local changes and pending commits for the current repository or Dashboard-configured repositories. |
 | [skills-updater](skills/skills-updater/SKILL.md) | On request, update and verify the five Cubiq skills installed globally on this machine. |
 | [git-push](skills/git-push/SKILL.md) | Analyze changes, bump the version, commit, and push automatically. |
+| [postman-docs](skills/postman-docs/SKILL.md) | Create and maintain accurate, safely documented API collections and examples in Postman. |
 | [borum-talks](skills/borum-talks/SKILL.md) | Write blog posts, updates, logs, or essays in the Gonzo Coder / Borum voice. |
 | [youtube-search](skills/youtube-search/SKILL.md) | Find and verify YouTube videos for a subject and target languages. |
 
@@ -27,8 +28,15 @@ npx skills add https://github.com/minimo-io/skills \
   --global --agent opencode --yes
 ```
 
-Run the installation once per agent host, not once per project. The five skills
-should appear as independent siblings under the shared global location:
+Run the installation once per agent host, not once per project. These five
+skills are maintained by `skills-updater`. Install `postman-docs` separately:
+
+```bash
+npx skills add https://github.com/minimo-io/skills \
+  --skill postman-docs --global --agent opencode --yes
+```
+
+The skills appear as independent siblings under the shared global location:
 
 ```text
 ~/.agents/skills/
@@ -36,6 +44,7 @@ should appear as independent siblings under the shared global location:
 ├── git-status/SKILL.md
 ├── git-push/SKILL.md
 ├── skills-updater/SKILL.md
+├── postman-docs/SKILL.md
 └── task-queue/
     ├── SKILL.md
     └── scripts/tasks.sh
@@ -43,7 +52,7 @@ should appear as independent siblings under the shared global location:
 
 Use a skill by asking the agent to perform the relevant workflow or explicitly
 mentioning `@security-audit`, `@task-queue`, `@git-status`, `@git-push`,
-or `@skills-updater`.
+`@skills-updater`, or `@postman-docs`.
 `security-audit` handles the review and evidence; `task-queue` handles
 repository identity and ticket operations. They are not nested inside one
 another.
